@@ -304,15 +304,7 @@ namespace PlaytoliaSDK.Runtime
                 case RuntimePlatform.WindowsPlayer:
                     return Subscriptions_HasActiveSubscription();
                 case RuntimePlatform.Android:
-                    string resultString =
-                        PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Subscriptions, "hasActiveSubscription", true);
-                    if (string.IsNullOrEmpty(resultString))
-                    {
-                        Debug.LogWarning("PlaytoliaSubscriptionsPlatformFunc: HasActiveSubscription returned null or empty value.");
-                        return false;
-                    }
-
-                    return bool.Parse(resultString);
+                    return PlaytoliaAndroidInterop.ComponentCallBool(InteropComponent.Subscriptions, "hasActiveSubscription");
                 default:
                     PlaytoliaInterop.UnsupportedPlatform();
                     return false;
@@ -327,15 +319,7 @@ namespace PlaytoliaSDK.Runtime
                 case RuntimePlatform.WindowsPlayer:
                     return Subscriptions_HasActiveSubscriptionOfType(type);
                 case RuntimePlatform.Android:
-                    string resultString =
-                        PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Subscriptions, "hasActiveSubscriptionOfType", true, type);
-                    if (string.IsNullOrEmpty(resultString))
-                    {
-                        Debug.LogWarning("PlaytoliaSubscriptionsPlatformFunc: HasActiveSubscriptionOfType returned null or empty value.");
-                        return false;
-                    }
-
-                    return bool.Parse(resultString);
+                    return PlaytoliaAndroidInterop.ComponentCallBool(InteropComponent.Subscriptions, "hasActiveSubscriptionOfType", type);
                 default:
                     PlaytoliaInterop.UnsupportedPlatform();
                     return false;

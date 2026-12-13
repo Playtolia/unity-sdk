@@ -144,7 +144,13 @@ class PlaytoliaEditorSettings : ScriptableObject
     [SerializeField] private bool m_AuthProviderPlayAsGuestEnabled;
     [SerializeField] private bool m_TicketingEnabled;
     // The initializer is what a settings asset saved before this option existed loads with.
-    [SerializeField] private TicketDiagnosticsSetting m_TicketDiagnostics = TicketDiagnosticsSetting.OnlyInDebugMode;
+    [SerializeField] private TicketDiagnosticsSetting m_TicketDiagnostics = TicketDiagnosticsSetting.Attach;
+    // What a diagnostics bundle carries. On by default, including in assets saved before these existed.
+    [SerializeField] private bool m_DiagnosticsDeviceInfo = true;
+    [SerializeField] private bool m_DiagnosticsNetwork = true;
+    [SerializeField] private bool m_DiagnosticsSettings = true;
+    [SerializeField] private bool m_DiagnosticsComponents = true;
+    [SerializeField] private bool m_DiagnosticsLogs = true;
     [SerializeField] private bool m_BillingEnabled;
     [SerializeField] private bool m_PushEnabled;
     [SerializeField] private bool m_AutoPushPermissionCheck;
@@ -152,6 +158,19 @@ class PlaytoliaEditorSettings : ScriptableObject
     [SerializeField] private bool m_CrashCaptureEnabled;
     [SerializeField] private bool m_AnalyticsEnabled;
     [SerializeField] private bool m_AutoTrackEvents;
+
+    // Analytics destinations. The initializers are what a settings asset saved before destinations
+    // existed loads with: analytics then meant Grain, so Grain stays on for those projects, and
+    // Playtolia Analytics, the default destination, is added.
+    [SerializeField] private bool m_PlaytoliaAnalyticsEnabled = true;
+    [SerializeField] private bool m_GrainAnalyticsEnabled = true;
+    [SerializeField] private string m_GrainTenantAlias = "";
+    [SerializeField] private bool m_BackboneAnalyticsEnabled;
+    [SerializeField] private string m_BackboneGatewayUrl = "";
+    // Backbone keeps one source, with its own public app key, per platform.
+    [SerializeField] private string m_BackboneAndroidAppKey = "";
+    [SerializeField] private string m_BackboneIosAppKey = "";
+    [SerializeField] private string m_BackboneWindowsAppKey = "";
 
     // Attribution
     [SerializeField] private AttributionProvider m_AttributionProvider;
@@ -219,7 +238,12 @@ class PlaytoliaEditorSettings : ScriptableObject
             settings.m_AuthProviderDiscordEnabled = true;
             settings.m_AuthProviderPlayAsGuestEnabled = true;
             settings.m_TicketingEnabled = true;
-            settings.m_TicketDiagnostics = TicketDiagnosticsSetting.OnlyInDebugMode;
+            settings.m_TicketDiagnostics = TicketDiagnosticsSetting.Attach;
+            settings.m_DiagnosticsDeviceInfo = true;
+            settings.m_DiagnosticsNetwork = true;
+            settings.m_DiagnosticsSettings = true;
+            settings.m_DiagnosticsComponents = true;
+            settings.m_DiagnosticsLogs = true;
             settings.m_BillingEnabled = true;
             settings.m_PushEnabled = false;
             settings.m_AutoPushPermissionCheck = false;
@@ -227,6 +251,14 @@ class PlaytoliaEditorSettings : ScriptableObject
             settings.m_CrashCaptureEnabled = true;
             settings.m_AnalyticsEnabled = true;
             settings.m_AutoTrackEvents = true;
+            settings.m_PlaytoliaAnalyticsEnabled = true;
+            settings.m_GrainAnalyticsEnabled = false;
+            settings.m_GrainTenantAlias = "";
+            settings.m_BackboneAnalyticsEnabled = false;
+            settings.m_BackboneGatewayUrl = "";
+            settings.m_BackboneAndroidAppKey = "";
+            settings.m_BackboneIosAppKey = "";
+            settings.m_BackboneWindowsAppKey = "";
             settings.m_AttributionProvider = AttributionProvider.None;
             settings.m_AttributionStoreAccountAttribute = true;
             settings.m_AirBridgeAppName = "";
@@ -471,6 +503,12 @@ class PlaytoliaEditorSettings : ScriptableObject
         return settings.m_SocialEnabled;
     }
 
+    public static bool IsDiagnosticsDeviceInfoIncluded() => GetOrCreateSettings().m_DiagnosticsDeviceInfo;
+    public static bool IsDiagnosticsNetworkIncluded() => GetOrCreateSettings().m_DiagnosticsNetwork;
+    public static bool IsDiagnosticsSettingsIncluded() => GetOrCreateSettings().m_DiagnosticsSettings;
+    public static bool IsDiagnosticsComponentsIncluded() => GetOrCreateSettings().m_DiagnosticsComponents;
+    public static bool IsDiagnosticsLogsIncluded() => GetOrCreateSettings().m_DiagnosticsLogs;
+
     public static bool IsCrashCaptureEnabled()
     {
         var settings = GetOrCreateSettings();
@@ -487,6 +525,56 @@ class PlaytoliaEditorSettings : ScriptableObject
     {
         var settings = GetOrCreateSettings();
         return settings.m_AutoTrackEvents;
+    }
+
+    public static bool IsPlaytoliaAnalyticsEnabled()
+    {
+        var settings = GetOrCreateSettings();
+        return settings.m_PlaytoliaAnalyticsEnabled;
+    }
+
+    public static bool IsGrainAnalyticsEnabled()
+    {
+        var settings = GetOrCreateSettings();
+        return settings.m_GrainAnalyticsEnabled;
+    }
+
+    /// <summary>The Grain tenant alias: the one entered, or the Game ID when none is.</summary>
+    public static string GetGrainTenantAlias()
+    {
+        var settings = GetOrCreateSettings();
+        var alias = settings.m_GrainTenantAlias?.Trim();
+        return string.IsNullOrEmpty(alias) ? settings.m_GameId : alias;
+    }
+
+    public static bool IsBackboneAnalyticsEnabled()
+    {
+        var settings = GetOrCreateSettings();
+        return settings.m_BackboneAnalyticsEnabled;
+    }
+
+    public static string GetBackboneGatewayUrl()
+    {
+        var settings = GetOrCreateSettings();
+        return settings.m_BackboneGatewayUrl?.Trim() ?? "";
+    }
+
+    public static string GetBackboneAndroidAppKey()
+    {
+        var settings = GetOrCreateSettings();
+        return settings.m_BackboneAndroidAppKey?.Trim() ?? "";
+    }
+
+    public static string GetBackboneIosAppKey()
+    {
+        var settings = GetOrCreateSettings();
+        return settings.m_BackboneIosAppKey?.Trim() ?? "";
+    }
+
+    public static string GetBackboneWindowsAppKey()
+    {
+        var settings = GetOrCreateSettings();
+        return settings.m_BackboneWindowsAppKey?.Trim() ?? "";
     }
 
     public static AttributionProvider GetAttributionProvider()
@@ -628,7 +716,8 @@ static class PlaytoliaEditorSettingsIMGUIRegister
         General,
         Overlay,
         Features,
-        DataAndDiagnostics
+        Analytics,
+        Diagnostics
     }
 
     // Wide enough for the longest label ("Enable Overlay Button Dragging").
@@ -658,12 +747,15 @@ static class PlaytoliaEditorSettingsIMGUIRegister
     }
 
     [SettingsProvider]
-    public static SettingsProvider CreateDataSettingsProvider()
+    public static SettingsProvider CreateAnalyticsSettingsProvider()
     {
-        return CreateSettingsProvider(
-            "Project/Playtolia/Data & Diagnostics",
-            "Data & Diagnostics",
-            SettingsPage.DataAndDiagnostics);
+        return CreateSettingsProvider("Project/Playtolia/Analytics", "Analytics", SettingsPage.Analytics);
+    }
+
+    [SettingsProvider]
+    public static SettingsProvider CreateDiagnosticsSettingsProvider()
+    {
+        return CreateSettingsProvider("Project/Playtolia/Diagnostics", "Diagnostics", SettingsPage.Diagnostics);
     }
 
     private static SettingsProvider CreateSettingsProvider(string path, string label, SettingsPage page)
@@ -861,20 +953,9 @@ static class PlaytoliaEditorSettingsIMGUIRegister
                     MessageType.Info);
                 EditorGUILayout.PropertyField(settings.FindProperty("m_TicketingEnabled"),
                     new GUIContent("Enable Ticketing"));
-                using (new EditorGUI.DisabledScope(!settings.FindProperty("m_TicketingEnabled").boolValue))
-                {
-                    EditorGUILayout.PropertyField(settings.FindProperty("m_TicketDiagnostics"),
-                        new GUIContent(
-                            "Attach diagnostics bundle with support tickets",
-                            "A file for your support team with the game version, device, SDK settings and state, " +
-                            "recent API calls and SDK logs. Credentials are removed and the player does not see it."));
-                    EditorGUILayout.HelpBox(
-                        "• Attach: every new ticket carries the bundle.\n" +
-                        "• Only in debug mode: tickets carry it while Debug Mode (General page) is enabled.\n" +
-                        "• Do not attach: no ticket carries it.\n" +
-                        "A ticket is always sent, even when the bundle cannot be created or uploaded.",
-                        MessageType.Info);
-                }
+                EditorGUILayout.LabelField(
+                    "Diagnostics bundles sent with tickets are set on the Diagnostics page.",
+                    EditorStyles.miniLabel);
                 EditorGUILayout.Space();
 
                 // Playtolia.Billing
@@ -914,22 +995,12 @@ static class PlaytoliaEditorSettingsIMGUIRegister
                 EditorGUILayout.Space();
                 }
 
-                if (page == SettingsPage.DataAndDiagnostics)
+                if (page == SettingsPage.Analytics)
                 {
-                // Crash Capture
-                EditorGUILayout.LabelField("Crash Capture", EditorStyles.whiteLargeLabel);
-                EditorGUILayout.HelpBox(
-                    "Crash Capture helps identify and debug crashes by capturing exception information and logs. " +
-                    "When a crash occurs, the user will be prompted on the next launch to share the crash report.",
-                    MessageType.Info);
-                EditorGUILayout.PropertyField(settings.FindProperty("m_CrashCaptureEnabled"),
-                    new GUIContent("Enable Crash Capture"));
-                EditorGUILayout.Space();
-
                 // Analytics
                 EditorGUILayout.LabelField("Analytics", EditorStyles.whiteLargeLabel);
                 EditorGUILayout.HelpBox(
-                    "Analytics uses Grain SDK to track user events and behavior, with the Game ID as the Grain tenant identifier. " +
+                    "Analytics records the events your game tracks with PlaytoliaAnalytics.Track and sends each one to every enabled destination. " +
                     "Auto-Track Events additionally records key events such as login, logout, purchases, friend activity, and profile changes " +
                     "without any calls from your game.",
                     MessageType.Info);
@@ -939,6 +1010,7 @@ static class PlaytoliaEditorSettingsIMGUIRegister
                 {
                     EditorGUILayout.PropertyField(settings.FindProperty("m_AutoTrackEvents"),
                         new GUIContent("Auto-Track Events"));
+                    DrawAnalyticsDestinations(settings);
                 }
                 EditorGUILayout.Space();
 
@@ -977,6 +1049,21 @@ static class PlaytoliaEditorSettingsIMGUIRegister
                         MessageType.Warning);
                 }
                 EditorGUILayout.Space();
+                }
+
+                if (page == SettingsPage.Diagnostics)
+                {
+                // Crash Capture
+                EditorGUILayout.LabelField("Crash Capture", EditorStyles.whiteLargeLabel);
+                EditorGUILayout.HelpBox(
+                    "Crash Capture helps identify and debug crashes by capturing exception information and logs. " +
+                    "When a crash occurs, the user will be prompted on the next launch to share the crash report.",
+                    MessageType.Info);
+                EditorGUILayout.PropertyField(settings.FindProperty("m_CrashCaptureEnabled"),
+                    new GUIContent("Enable Crash Capture"));
+                EditorGUILayout.Space();
+
+                DrawDiagnosticsBundleSettings(settings);
                 }
 
                 if (page == SettingsPage.General)
@@ -1083,6 +1170,145 @@ static class PlaytoliaEditorSettingsIMGUIRegister
     // Draws the expanded and collapsed button states side by side, docked against the bottom
     // of a mock screen strip, using the same background color, dimensions, corner radii,
     // opacity, icons, and artwork overrides the runtime button is generated from.
+    private static void DrawDiagnosticsBundleSettings(SerializedObject settings)
+    {
+        EditorGUILayout.LabelField("Support Ticket Diagnostics", EditorStyles.whiteLargeLabel);
+        EditorGUILayout.HelpBox(
+            "A diagnostics bundle is a text file for your support team, sent with a new support ticket. " +
+            "Credentials are removed before it is written, and the player does not see it. " +
+            "A ticket is always sent, even when the bundle cannot be created or uploaded.",
+            MessageType.Info);
+
+        EditorGUILayout.PropertyField(settings.FindProperty("m_TicketDiagnostics"),
+            new GUIContent("Send with Tickets",
+                "Attach: every new ticket carries a bundle.\n" +
+                "Only in debug mode: tickets carry one while Debug Mode (General page) is on.\n" +
+                "Do not attach: no ticket carries one."));
+        var mode = (TicketDiagnosticsSetting)settings.FindProperty("m_TicketDiagnostics").enumValueIndex;
+        if (!settings.FindProperty("m_TicketingEnabled").boolValue)
+        {
+            EditorGUILayout.HelpBox(
+                "Support Ticketing is turned off on the Features page, so no bundles are sent.",
+                MessageType.Warning);
+        }
+        if (mode == TicketDiagnosticsSetting.DoNotAttach)
+        {
+            EditorGUILayout.Space();
+            return;
+        }
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Bundle Contents", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(
+            "Always included: SDK version, game ID, platform, main SDK settings, and the signed-in player's ID.",
+            EditorStyles.wordWrappedMiniLabel);
+        EditorGUILayout.PropertyField(settings.FindProperty("m_DiagnosticsDeviceInfo"),
+            new GUIContent("Game and Device", "The game version and build, and the device model, OS, memory and locale."));
+        EditorGUILayout.PropertyField(settings.FindProperty("m_DiagnosticsNetwork"),
+            new GUIContent("Network and API Calls",
+                "Connectivity and the most recent API calls: method, path, status and timing. Request and response bodies are never included."));
+        EditorGUILayout.PropertyField(settings.FindProperty("m_DiagnosticsSettings"),
+            new GUIContent("SDK Settings", "The Playtolia settings that differ from the defaults."));
+        EditorGUILayout.PropertyField(settings.FindProperty("m_DiagnosticsComponents"),
+            new GUIContent("SDK State", "The state of each SDK feature, such as the session, store, wallet and party."));
+        EditorGUILayout.PropertyField(settings.FindProperty("m_DiagnosticsLogs"),
+            new GUIContent("SDK Logs", "The most recent SDK log lines, with credentials removed."));
+        EditorGUILayout.Space();
+    }
+
+    // Matches AnalyticsDestination.Backbone360.DEFAULT_GATEWAY_URL in the SDK.
+    private const string k_BackboneDefaultGatewayUrl = "https://events.backbone360.com";
+
+    private static void DrawAnalyticsDestinations(SerializedObject settings)
+    {
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Destinations", EditorStyles.boldLabel);
+
+        var playtolia = settings.FindProperty("m_PlaytoliaAnalyticsEnabled");
+        EditorGUILayout.PropertyField(playtolia, new GUIContent("Playtolia Analytics",
+            "Events go to Playtolia Analytics for this game. Events tracked before sign-in are sent once a player signs in."));
+
+        var backbone = settings.FindProperty("m_BackboneAnalyticsEnabled");
+        EditorGUILayout.PropertyField(backbone, new GUIContent("Backbone360",
+            "Events go to a Backbone360 mobile source through its ingest gateway."));
+        if (backbone.boolValue)
+        {
+            using (new EditorGUI.IndentLevelScope())
+            {
+                var url = settings.FindProperty("m_BackboneGatewayUrl");
+                var androidKey = settings.FindProperty("m_BackboneAndroidAppKey");
+                var iosKey = settings.FindProperty("m_BackboneIosAppKey");
+                var windowsKey = settings.FindProperty("m_BackboneWindowsAppKey");
+                EditorGUILayout.PropertyField(androidKey, new GUIContent("Android App Key",
+                    "The public app key (bb_app_...) of the game's Android source in Backbone. Never a source key."));
+                EditorGUILayout.PropertyField(iosKey, new GUIContent("iOS App Key",
+                    "The public app key (bb_app_...) of the game's iOS source in Backbone. Never a source key."));
+                EditorGUILayout.PropertyField(windowsKey, new GUIContent("Windows App Key",
+                    "The public app key (bb_app_...) of the game's Windows source in Backbone. Never a source key."));
+                EditorGUILayout.PropertyField(url, new GUIContent("Gateway URL (optional)",
+                    "Leave empty to use Backbone's hosted gateway, " + k_BackboneDefaultGatewayUrl +
+                    ". Set it only if your studio runs its own Backbone gateway."));
+
+                var noKey = string.IsNullOrWhiteSpace(androidKey.stringValue) &&
+                            string.IsNullOrWhiteSpace(iosKey.stringValue) &&
+                            string.IsNullOrWhiteSpace(windowsKey.stringValue);
+                if (noKey)
+                {
+                    EditorGUILayout.HelpBox(
+                        "Backbone360 needs the App Key of at least one platform; without one it is turned off.",
+                        MessageType.Warning);
+                }
+                foreach (var (platform, key) in new[] { ("Android", androidKey), ("iOS", iosKey), ("Windows", windowsKey) })
+                {
+                    var value = key.stringValue.Trim();
+                    if (value.Length > 0 && !value.StartsWith("bb_app_", System.StringComparison.Ordinal))
+                    {
+                        EditorGUILayout.HelpBox(
+                            "The " + platform + " App Key is not a public app key (they start with bb_app_). " +
+                            "Backbone360 is turned off on " + platform + " until it is fixed.",
+                            MessageType.Error);
+                    }
+                }
+                var urlValue = url.stringValue.Trim();
+                if (urlValue.Length == 0)
+                {
+                    EditorGUILayout.LabelField("Events go to " + k_BackboneDefaultGatewayUrl + ".", EditorStyles.miniLabel);
+                }
+                else if (!urlValue.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    EditorGUILayout.HelpBox(
+                        urlValue.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase)
+                            ? "The Gateway URL should start with https:// outside local testing."
+                            : "The Gateway URL must start with https://; Backbone360 is turned off until it does.",
+                        urlValue.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ? MessageType.Warning : MessageType.Error);
+                }
+                EditorGUILayout.HelpBox(
+                    "Backbone keeps a separate source, with its own key, for each platform. A build sends with its own " +
+                    "platform's key, and a platform left empty does not send to Backbone360.",
+                    MessageType.Info);
+            }
+        }
+
+        var grain = settings.FindProperty("m_GrainAnalyticsEnabled");
+        EditorGUILayout.PropertyField(grain, new GUIContent("GrainQL",
+            "Events go to GrainQL through the Grain SDK."));
+        if (grain.boolValue)
+        {
+            using (new EditorGUI.IndentLevelScope())
+            {
+                EditorGUILayout.PropertyField(settings.FindProperty("m_GrainTenantAlias"), new GUIContent("Tenant Alias",
+                    "The Grain tenant alias. Leave empty to use the Game ID."));
+            }
+        }
+
+        if (!playtolia.boolValue && !backbone.boolValue && !grain.boolValue)
+        {
+            EditorGUILayout.HelpBox(
+                "No destination is enabled, so analytics is turned off at runtime.",
+                MessageType.Warning);
+        }
+    }
+
     private static void DrawOverlayButtonPreview(SerializedObject settings)
     {
         float expandedLength = settings.FindProperty("m_OverlayButtonExpandedLengthDp").floatValue;
@@ -1362,11 +1588,19 @@ static class PlaytoliaEditorSettingsIMGUIRegister
                     "Terms", "Privacy", "Ticketing", "Diagnostics", "Billing", "Store", "Push", "Notifications", "Social"
                 };
                 break;
-            case SettingsPage.DataAndDiagnostics:
+            case SettingsPage.Analytics:
                 pageKeywords = new[]
                 {
-                    "Crash", "Diagnostics", "Analytics", "Grain", "Tracking", "Attribution",
-                    "Install Referrer", "UTM", "Airbridge"
+                    "Analytics", "Events", "Auto-Track", "Tracking", "Destinations",
+                    "Playtolia Analytics", "Grain", "GrainQL", "Backbone", "Backbone360", "App Key",
+                    "Attribution", "Install Referrer", "UTM", "Airbridge"
+                };
+                break;
+            case SettingsPage.Diagnostics:
+                pageKeywords = new[]
+                {
+                    "Crash", "Crash Capture", "Diagnostics", "Diagnostics Bundle", "Support", "Tickets",
+                    "Logs", "API Calls", "Privacy"
                 };
                 break;
             default:

@@ -33,6 +33,9 @@
 "settings_field_name" = "Imię";
 "settings_field_email" = "E-mail";
 "settings_change_password_title" = "ZMIEŃ HASŁO";
+"settings_verify_email_title" = "ZWERYFIKUJ E-MAIL";
+"settings_change_email_title" = "ZMIEŃ E-MAIL";
+"settings_field_new_email" = "Nowy e-mail";
 "settings_field_current_password" = "Obecne hasło";
 "settings_field_new_password" = "Nowe hasło";
 "settings_field_confirm_password" = "Potwierdź";

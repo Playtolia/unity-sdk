@@ -33,6 +33,9 @@
 "settings_field_name" = "Navn";
 "settings_field_email" = "E-mail";
 "settings_change_password_title" = "SKIFT ADGANGSKODE";
+"settings_verify_email_title" = "BEKRÆFT E-MAIL";
+"settings_change_email_title" = "SKIFT E-MAIL";
+"settings_field_new_email" = "Ny e-mail";
 "settings_field_current_password" = "Nuværende adgangskode";
 "settings_field_new_password" = "Ny adgangskode";
 "settings_field_confirm_password" = "Bekræft";

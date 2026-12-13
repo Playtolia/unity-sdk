@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace Playtolia.Entity.Analytics
@@ -16,12 +17,19 @@ namespace Playtolia.Entity.Analytics
         [JsonProperty("sessionId")]
         public string SessionId { get; set; }
 
+        /// <summary>
+        /// The destinations events are delivered to: "playtolia", "backbone360" and/or "grain".
+        /// </summary>
+        [JsonProperty("destinations")]
+        public List<string> Destinations { get; set; }
+
         public AnalyticsState()
         {
             Initialized = false;
             UserId = null;
             DeviceId = null;
             SessionId = null;
+            Destinations = new List<string>();
         }
     }
 }

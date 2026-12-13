@@ -16,6 +16,11 @@ namespace PlaytoliaSDK.Runtime
         [DllImport("__Internal")] private static extern void Session_UpdateDisplayName(string displayName);
         [DllImport("__Internal")] private static extern void Session_UpdatePassword(string oldPassword, string newPassword);
         [DllImport("__Internal")] private static extern void Session_RequestAccountDeletion(string callbackKey);
+        [DllImport("__Internal")] private static extern void Session_SendVerificationEmail(string callbackKey);
+        [DllImport("__Internal")] private static extern void Session_VerifyEmail(string code, string callbackKey);
+        [DllImport("__Internal")] private static extern System.IntPtr Session_SerializeEmailVerification();
+        [DllImport("__Internal")] private static extern void Session_ChangeEmail(string email, string password, string callbackKey);
+        [DllImport("__Internal")] private static extern void Session_ConfirmEmailChange(string code, string callbackKey);
 #elif UNITY_STANDALONE_WIN && !UNITY_EDITOR
         [DllImport(NativeStrings.Library, CallingConvention = CallingConvention.Cdecl)] private static extern void Session_Refresh();
         [DllImport(NativeStrings.Library, CallingConvention = CallingConvention.Cdecl)] private static extern System.IntPtr Session_SerializeState();
@@ -27,6 +32,15 @@ namespace PlaytoliaSDK.Runtime
         private static void Session_UpdatePassword(string oldPassword, string newPassword) { Session_UpdatePassword(NativeStrings.ToUtf8(oldPassword), NativeStrings.ToUtf8(newPassword)); }
         [DllImport(NativeStrings.Library, CallingConvention = CallingConvention.Cdecl)] private static extern void Session_RequestAccountDeletion(byte[] callbackKey);
         private static void Session_RequestAccountDeletion(string callbackKey) { Session_RequestAccountDeletion(NativeStrings.ToUtf8(callbackKey)); }
+        [DllImport(NativeStrings.Library, CallingConvention = CallingConvention.Cdecl)] private static extern void Session_SendVerificationEmail(byte[] callbackKey);
+        private static void Session_SendVerificationEmail(string callbackKey) { Session_SendVerificationEmail(NativeStrings.ToUtf8(callbackKey)); }
+        [DllImport(NativeStrings.Library, CallingConvention = CallingConvention.Cdecl)] private static extern void Session_VerifyEmail(byte[] code, byte[] callbackKey);
+        private static void Session_VerifyEmail(string code, string callbackKey) { Session_VerifyEmail(NativeStrings.ToUtf8(code), NativeStrings.ToUtf8(callbackKey)); }
+        [DllImport(NativeStrings.Library, CallingConvention = CallingConvention.Cdecl)] private static extern System.IntPtr Session_SerializeEmailVerification();
+        [DllImport(NativeStrings.Library, CallingConvention = CallingConvention.Cdecl)] private static extern void Session_ChangeEmail(byte[] email, byte[] password, byte[] callbackKey);
+        private static void Session_ChangeEmail(string email, string password, string callbackKey) { Session_ChangeEmail(NativeStrings.ToUtf8(email), NativeStrings.ToUtf8(password), NativeStrings.ToUtf8(callbackKey)); }
+        [DllImport(NativeStrings.Library, CallingConvention = CallingConvention.Cdecl)] private static extern void Session_ConfirmEmailChange(byte[] code, byte[] callbackKey);
+        private static void Session_ConfirmEmailChange(string code, string callbackKey) { Session_ConfirmEmailChange(NativeStrings.ToUtf8(code), NativeStrings.ToUtf8(callbackKey)); }
 #else
         private static void Session_Refresh() { PlaytoliaInterop.UnsupportedPlatform(); }
         private static System.IntPtr Session_SerializeState() { PlaytoliaInterop.UnsupportedPlatform(); return System.IntPtr.Zero; }
@@ -34,6 +48,11 @@ namespace PlaytoliaSDK.Runtime
         private static void Session_UpdateDisplayName(string displayName) { PlaytoliaInterop.UnsupportedPlatform(); }
         private static void Session_UpdatePassword(string oldPassword, string newPassword) { PlaytoliaInterop.UnsupportedPlatform(); }
         private static void Session_RequestAccountDeletion(string callbackKey) { PlaytoliaInterop.UnsupportedPlatform(); }
+        private static void Session_SendVerificationEmail(string callbackKey) { PlaytoliaInterop.UnsupportedPlatform(); }
+        private static void Session_VerifyEmail(string code, string callbackKey) { PlaytoliaInterop.UnsupportedPlatform(); }
+        private static System.IntPtr Session_SerializeEmailVerification() { PlaytoliaInterop.UnsupportedPlatform(); return System.IntPtr.Zero; }
+        private static void Session_ChangeEmail(string email, string password, string callbackKey) { PlaytoliaInterop.UnsupportedPlatform(); }
+        private static void Session_ConfirmEmailChange(string code, string callbackKey) { PlaytoliaInterop.UnsupportedPlatform(); }
 #endif
         
         internal static void Refresh() {
@@ -120,6 +139,112 @@ namespace PlaytoliaSDK.Runtime
                     PlaytoliaInterop.UnsupportedPlatform();
                     break;
             }
+        }
+
+        internal static void SendVerificationEmail(Action<string> onSuccess, Action<string> onError)
+        {
+            var callbackKey = InteropBridge.Register(onSuccess, onError);
+
+            switch (Application.platform)
+            {
+                case RuntimePlatform.IPhonePlayer:
+                case RuntimePlatform.WindowsPlayer:
+                    Session_SendVerificationEmail(callbackKey);
+                    break;
+                case RuntimePlatform.Android:
+                    PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Session, "sendVerificationEmail", false, callbackKey);
+                    break;
+                default:
+                    PlaytoliaInterop.UnsupportedPlatform();
+                    break;
+            }
+        }
+
+        internal static void VerifyEmail(string code, Action<string> onSuccess, Action<string> onError)
+        {
+            var callbackKey = InteropBridge.Register(onSuccess, onError);
+
+            switch (Application.platform)
+            {
+                case RuntimePlatform.IPhonePlayer:
+                case RuntimePlatform.WindowsPlayer:
+                    Session_VerifyEmail(code, callbackKey);
+                    break;
+                case RuntimePlatform.Android:
+                    PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Session, "verifyEmail", false, code, callbackKey);
+                    break;
+                default:
+                    PlaytoliaInterop.UnsupportedPlatform();
+                    break;
+            }
+        }
+
+        internal static void ChangeEmail(string email, string password, Action<string> onSuccess, Action<string> onError)
+        {
+            var callbackKey = InteropBridge.Register(onSuccess, onError);
+
+            switch (Application.platform)
+            {
+                case RuntimePlatform.IPhonePlayer:
+                case RuntimePlatform.WindowsPlayer:
+                    Session_ChangeEmail(email, password, callbackKey);
+                    break;
+                case RuntimePlatform.Android:
+                    PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Session, "changeEmail", false, email, password, callbackKey);
+                    break;
+                default:
+                    PlaytoliaInterop.UnsupportedPlatform();
+                    break;
+            }
+        }
+
+        internal static void ConfirmEmailChange(string code, Action<string> onSuccess, Action<string> onError)
+        {
+            var callbackKey = InteropBridge.Register(onSuccess, onError);
+
+            switch (Application.platform)
+            {
+                case RuntimePlatform.IPhonePlayer:
+                case RuntimePlatform.WindowsPlayer:
+                    Session_ConfirmEmailChange(code, callbackKey);
+                    break;
+                case RuntimePlatform.Android:
+                    PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Session, "confirmEmailChange", false, code, callbackKey);
+                    break;
+                default:
+                    PlaytoliaInterop.UnsupportedPlatform();
+                    break;
+            }
+        }
+
+        internal static EmailVerification GetEmailVerification()
+        {
+            string json;
+            switch (Application.platform)
+            {
+                case RuntimePlatform.IPhonePlayer:
+                {
+                    var ptr = Session_SerializeEmailVerification();
+                    if (ptr == System.IntPtr.Zero) return new EmailVerification();
+                    json = Marshal.PtrToStringAnsi(ptr);
+                    Marshal.FreeHGlobal(ptr);
+                    break;
+                }
+                case RuntimePlatform.WindowsPlayer:
+                {
+                    var ptr = Session_SerializeEmailVerification();
+                    if (ptr == System.IntPtr.Zero) return new EmailVerification();
+                    json = NativeStrings.TakeUtf8(ptr);
+                    break;
+                }
+                case RuntimePlatform.Android:
+                    json = PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Session, "serializeEmailVerification", true);
+                    break;
+                default:
+                    PlaytoliaInterop.UnsupportedPlatform();
+                    return new EmailVerification();
+            }
+            return string.IsNullOrEmpty(json) ? new EmailVerification() : JsonConvert.DeserializeObject<EmailVerification>(json);
         }
 
         internal static User GetState()

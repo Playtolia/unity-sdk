@@ -64,6 +64,11 @@ namespace Playtolia.Editor
             SetValue("guestAuthentication", PlaytoliaEditorSettings.IsAuthProviderPlayAsGuestEnabled());
             SetValue("enableTicketing", PlaytoliaEditorSettings.IsTicketingEnabled());
             SetValue("ticketDiagnostics", PlaytoliaEditorSettings.GetTicketDiagnostics());
+            SetValue("diagnosticsDeviceInfo", PlaytoliaEditorSettings.IsDiagnosticsDeviceInfoIncluded());
+            SetValue("diagnosticsNetwork", PlaytoliaEditorSettings.IsDiagnosticsNetworkIncluded());
+            SetValue("diagnosticsSettings", PlaytoliaEditorSettings.IsDiagnosticsSettingsIncluded());
+            SetValue("diagnosticsComponents", PlaytoliaEditorSettings.IsDiagnosticsComponentsIncluded());
+            SetValue("diagnosticsLogs", PlaytoliaEditorSettings.IsDiagnosticsLogsIncluded());
             SetValue("enableBilling", PlaytoliaEditorSettings.IsBillingEnabled());
             SetValue("enablePush", PlaytoliaEditorSettings.IsPushEnabled());
             SetValue("autoPushPermissionCheck", PlaytoliaEditorSettings.IsAutoPushPermissionCheckEnabled());
@@ -72,8 +77,22 @@ namespace Playtolia.Editor
             SetValue("enableAnalytics", PlaytoliaEditorSettings.IsAnalyticsEnabled());
             if (PlaytoliaEditorSettings.IsAnalyticsEnabled())
             {
-                SetValue("grainTenantAlias", PlaytoliaEditorSettings.GetGameId());
                 SetValue("autoTrackEvents", PlaytoliaEditorSettings.IsAutoTrackEventsEnabled());
+                SetValue("playtoliaAnalyticsEnabled", PlaytoliaEditorSettings.IsPlaytoliaAnalyticsEnabled());
+                SetValue("grainAnalyticsEnabled", PlaytoliaEditorSettings.IsGrainAnalyticsEnabled());
+                if (PlaytoliaEditorSettings.IsGrainAnalyticsEnabled())
+                {
+                    SetValue("grainTenantAlias", PlaytoliaEditorSettings.GetGrainTenantAlias());
+                }
+                SetValue("backboneAnalyticsEnabled", PlaytoliaEditorSettings.IsBackboneAnalyticsEnabled());
+                if (PlaytoliaEditorSettings.IsBackboneAnalyticsEnabled())
+                {
+                    SetValue("backboneGatewayUrl", PlaytoliaEditorSettings.GetBackboneGatewayUrl());
+                    // Every platform's key: the SDK picks the one for the device it runs on.
+                    SetValue("backboneAndroidAppKey", PlaytoliaEditorSettings.GetBackboneAndroidAppKey());
+                    SetValue("backboneIosAppKey", PlaytoliaEditorSettings.GetBackboneIosAppKey());
+                    SetValue("backboneWindowsAppKey", PlaytoliaEditorSettings.GetBackboneWindowsAppKey());
+                }
             }
 
             // Attribution
@@ -131,7 +150,30 @@ namespace Playtolia.Editor
         
         void SetValue(string key, string value)
         {
-            SetValueRaw(key, "\"" + value + "\"");
+            SetValueRaw(key, "\"" + Escape(value) + "\"");
+        }
+
+        // Typed-in values (URLs, keys) must not be able to break the JSON.
+        static string Escape(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            var builder = new System.Text.StringBuilder(value.Length);
+            foreach (var c in value)
+            {
+                switch (c)
+                {
+                    case '"': builder.Append("\\\""); break;
+                    case '\\': builder.Append("\\\\"); break;
+                    case '\n': builder.Append("\\n"); break;
+                    case '\r': builder.Append("\\r"); break;
+                    case '\t': builder.Append("\\t"); break;
+                    default:
+                        if (c < ' ') builder.Append("\\u").Append(((int)c).ToString("x4"));
+                        else builder.Append(c);
+                        break;
+                }
+            }
+            return builder.ToString();
         }
         
         void SetValue(string key, bool value)

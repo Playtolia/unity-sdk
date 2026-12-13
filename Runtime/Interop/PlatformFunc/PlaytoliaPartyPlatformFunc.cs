@@ -255,8 +255,7 @@ namespace PlaytoliaSDK.Runtime
                 case RuntimePlatform.WindowsPlayer:
                     return Party_IsLeader();
                 case RuntimePlatform.Android:
-                    string result = PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Party, "isLeader", true);
-                    return !string.IsNullOrEmpty(result) && bool.Parse(result);
+                    return PlaytoliaAndroidInterop.ComponentCallBool(InteropComponent.Party, "isLeader");
                 default:
                     PlaytoliaInterop.UnsupportedPlatform();
                     return false;
@@ -271,8 +270,7 @@ namespace PlaytoliaSDK.Runtime
                 case RuntimePlatform.WindowsPlayer:
                     return Party_IsInParty();
                 case RuntimePlatform.Android:
-                    string result = PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Party, "isInParty", true);
-                    return !string.IsNullOrEmpty(result) && bool.Parse(result);
+                    return PlaytoliaAndroidInterop.ComponentCallBool(InteropComponent.Party, "isInParty");
                 default:
                     PlaytoliaInterop.UnsupportedPlatform();
                     return false;
@@ -287,8 +285,7 @@ namespace PlaytoliaSDK.Runtime
                 case RuntimePlatform.WindowsPlayer:
                     return Party_IsMatchmaking();
                 case RuntimePlatform.Android:
-                    string result = PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Party, "isMatchmaking", true);
-                    return !string.IsNullOrEmpty(result) && bool.Parse(result);
+                    return PlaytoliaAndroidInterop.ComponentCallBool(InteropComponent.Party, "isMatchmaking");
                 default:
                     PlaytoliaInterop.UnsupportedPlatform();
                     return false;

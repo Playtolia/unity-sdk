@@ -18,6 +18,7 @@ namespace PlaytoliaSDK.Runtime
                 case "PlaytoliaAuth":
                     return PlaytoliaAuth.Instance;
                 case "PlaytoliaSession":
+                case "PlaytoliaEmailVerification":
                     return PlaytoliaSession.Instance;
                 case "PlaytoliaStore":
                     return PlaytoliaStore.Instance;

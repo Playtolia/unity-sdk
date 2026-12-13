@@ -33,6 +33,9 @@
 "settings_field_name" = "Nume";
 "settings_field_email" = "E-mail";
 "settings_change_password_title" = "SCHIMBĂ PAROLA";
+"settings_verify_email_title" = "VERIFICĂ E-MAILUL";
+"settings_change_email_title" = "SCHIMBĂ E-MAILUL";
+"settings_field_new_email" = "E-mail nou";
 "settings_field_current_password" = "Parola curentă";
 "settings_field_new_password" = "Parolă nouă";
 "settings_field_confirm_password" = "Confirmă";

@@ -88,8 +88,7 @@ namespace PlaytoliaSDK.Runtime
                 case RuntimePlatform.WindowsPlayer:
                     return Auth_IsLoggedIn();
                 case RuntimePlatform.Android:
-                    string result = PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Auth, "isLoggedIn", true);
-                    return result == "true";
+                    return PlaytoliaAndroidInterop.ComponentCallBool(InteropComponent.Auth, "isLoggedIn");
                 default:
                     PlaytoliaInterop.UnsupportedPlatform();
                     return false;

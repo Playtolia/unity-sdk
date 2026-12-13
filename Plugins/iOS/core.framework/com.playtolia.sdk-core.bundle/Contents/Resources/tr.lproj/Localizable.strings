@@ -33,6 +33,9 @@
 "settings_field_name" = "Ad";
 "settings_field_email" = "E-posta";
 "settings_change_password_title" = "ŞİFRE DEĞİŞTİR";
+"settings_verify_email_title" = "E-POSTAYI DOĞRULA";
+"settings_change_email_title" = "E-POSTAYI DEĞİŞTİR";
+"settings_field_new_email" = "Yeni e-posta";
 "settings_field_current_password" = "Mevcut şifre";
 "settings_field_new_password" = "Yeni şifre";
 "settings_field_confirm_password" = "Şifreyi onayla";

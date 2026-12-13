@@ -33,6 +33,9 @@
 "settings_field_name" = "Jméno";
 "settings_field_email" = "E-mail";
 "settings_change_password_title" = "ZMĚNIT HESLO";
+"settings_verify_email_title" = "OVĚŘIT E-MAIL";
+"settings_change_email_title" = "ZMĚNIT E-MAIL";
+"settings_field_new_email" = "Nový e-mail";
 "settings_field_current_password" = "Aktuální heslo";
 "settings_field_new_password" = "Nové heslo";
 "settings_field_confirm_password" = "Potvrdit";

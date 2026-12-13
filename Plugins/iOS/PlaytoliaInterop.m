@@ -90,6 +90,70 @@ void Session_RequestAccountDeletion(const char* callbackKey) {
     }
 }
 
+void Session_SendVerificationEmail(const char* callbackKey) {
+    @autoreleasepool {
+        if (callbackKey == NULL) {
+            return;
+        }
+        NSString* nsCallbackKey = [NSString stringWithUTF8String:callbackKey];
+        if (nsCallbackKey != nil) {
+            [CoreSessionCompat.shared sendVerificationEmailCallbackKey:nsCallbackKey];
+        }
+    }
+}
+
+void Session_VerifyEmail(const char* code, const char* callbackKey) {
+    @autoreleasepool {
+        if (code == NULL || callbackKey == NULL) {
+            return;
+        }
+        NSString* nsCode = [NSString stringWithUTF8String:code];
+        NSString* nsCallbackKey = [NSString stringWithUTF8String:callbackKey];
+        if (nsCode != nil && nsCallbackKey != nil) {
+            [CoreSessionCompat.shared verifyEmailCode:nsCode callbackKey:nsCallbackKey];
+        }
+    }
+}
+
+char* Session_SerializeEmailVerification() {
+    @autoreleasepool {
+        const char* utf8String = [[CoreSessionCompat.shared serializeEmailVerification] UTF8String];
+        if (utf8String == NULL) {
+            return NULL;
+        }
+        char* result = (char*)malloc(strlen(utf8String) + 1);
+        strcpy(result, utf8String);
+        return result;
+    }
+}
+
+void Session_ChangeEmail(const char* email, const char* password, const char* callbackKey) {
+    @autoreleasepool {
+        if (email == NULL || callbackKey == NULL) {
+            return;
+        }
+        NSString* nsEmail = [NSString stringWithUTF8String:email];
+        NSString* nsPassword = password == NULL ? @"" : [NSString stringWithUTF8String:password];
+        NSString* nsCallbackKey = [NSString stringWithUTF8String:callbackKey];
+        if (nsEmail != nil && nsPassword != nil && nsCallbackKey != nil) {
+            [CoreSessionCompat.shared changeEmailEmail:nsEmail password:nsPassword callbackKey:nsCallbackKey];
+        }
+    }
+}
+
+void Session_ConfirmEmailChange(const char* code, const char* callbackKey) {
+    @autoreleasepool {
+        if (code == NULL || callbackKey == NULL) {
+            return;
+        }
+        NSString* nsCode = [NSString stringWithUTF8String:code];
+        NSString* nsCallbackKey = [NSString stringWithUTF8String:callbackKey];
+        if (nsCode != nil && nsCallbackKey != nil) {
+            [CoreSessionCompat.shared confirmEmailChangeCode:nsCode callbackKey:nsCallbackKey];
+        }
+    }
+}
+
 // Store interop functions
 void Store_Refresh() {
     @autoreleasepool {

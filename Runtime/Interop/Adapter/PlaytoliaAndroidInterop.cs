@@ -29,6 +29,32 @@ namespace Playtolia.Interop.Adapter
             return null;
         }
 
+        /// <summary>
+        /// Calls a Kotlin method that returns <c>Boolean</c>. JNI looks methods up by signature, so a
+        /// Boolean method has to be called as <c>Call&lt;bool&gt;</c>: going through
+        /// <see cref="ComponentCall"/> (<c>Call&lt;string&gt;</c>) fails with NoSuchMethodError.
+        /// </summary>
+        public static bool ComponentCallBool(InteropComponent component, string method, params object[] args)
+        {
+            try
+            {
+                AndroidJavaObject interopObject = GetComponentInteropObject(component);
+
+                if (interopObject == null)
+                {
+                    UnityEngine.Debug.LogError("PlaytoliaAndroidInterop: Interop object for component " + component + " is null.");
+                    return false;
+                }
+
+                return interopObject.Call<bool>(method, args);
+            }
+            catch (System.Exception e)
+            {
+                UnityEngine.Debug.LogError("PlaytoliaAndroidInterop: Failed to call " + method + " on " + component + ": " + e.Message);
+            }
+            return false;
+        }
+
         private static AndroidJavaObject GetComponentInteropObject(InteropComponent component)
         {
             AndroidJavaClass playtoliaClass = new AndroidJavaClass("com.playtolia.sdk." + GetComponentPackageComplement(component));

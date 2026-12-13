@@ -25,5 +25,15 @@ namespace Playtolia.Entity
         public string Timezone { get; set; }
         [JsonProperty("profileImageUrl")]
         public string Avatar { get; set; }
+        /// <summary>When the player confirmed their email address, or null while it is unverified.</summary>
+        [JsonProperty("emailVerifiedAt")]
+        public string EmailVerifiedAt { get; set; }
+
+        /// <summary>Whether the account signs in with a password, so changing its email asks for it.</summary>
+        [JsonProperty("hasPassword")]
+        public bool? HasPassword { get; set; }
+
+        [JsonIgnore]
+        public bool IsEmailVerified => !string.IsNullOrEmpty(EmailVerifiedAt);
     }
 }

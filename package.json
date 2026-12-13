@@ -1,10 +1,13 @@
 {
     "name": "com.playtolia.sdk",
-    "version": "1.6.2",
+    "version": "1.7.0-rc.1",
     "displayName": "Playtolia SDK",
     "description": "Playtolia client SDK for Unity games: authentication, billing, social, push, ticketing and more. Android, iOS and Windows (x64 players).",
     "unity": "6000.0",
     "unityRelease": "32f1",
+    "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.2.2"
+    },
     "documentationUrl": "https://github.com/Playtolia/unity-sdk",
     "changelogUrl": "https://github.com/Playtolia/unity-sdk/blob/main/CHANGELOG.md",
     "licensesUrl": "https://github.com/Playtolia/unity-sdk/blob/main/LICENSE.md",

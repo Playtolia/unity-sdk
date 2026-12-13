@@ -33,6 +33,9 @@
 "settings_field_name" = "Όνομα";
 "settings_field_email" = "E-mail";
 "settings_change_password_title" = "ΑΛΛΑΓΗ ΚΩΔΙΚΟΥ";
+"settings_verify_email_title" = "ΕΠΑΛΗΘΕΥΣΗ EMAIL";
+"settings_change_email_title" = "ΑΛΛΑΓΗ EMAIL";
+"settings_field_new_email" = "Νέο email";
 "settings_field_current_password" = "Τρέχων κωδικός";
 "settings_field_new_password" = "Νέος κωδικός";
 "settings_field_confirm_password" = "Επιβεβαίωση";

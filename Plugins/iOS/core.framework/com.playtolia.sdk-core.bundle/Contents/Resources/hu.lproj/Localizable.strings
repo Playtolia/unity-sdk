@@ -33,6 +33,9 @@
 "settings_field_name" = "Име";
 "settings_field_email" = "Имейл";
 "settings_change_password_title" = "СМЯНА НА ПАРОЛА";
+"settings_verify_email_title" = "E-MAIL MEGERŐSÍTÉSE";
+"settings_change_email_title" = "E-MAIL MÓDOSÍTÁSA";
+"settings_field_new_email" = "Új e-mail";
 "settings_field_current_password" = "Текуща парола";
 "settings_field_new_password" = "Нова парола";
 "settings_field_confirm_password" = "Потвърди";

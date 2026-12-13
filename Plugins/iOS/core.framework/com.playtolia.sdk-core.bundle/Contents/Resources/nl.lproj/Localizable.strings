@@ -33,6 +33,9 @@
 "settings_field_name" = "Naam";
 "settings_field_email" = "E-mail";
 "settings_change_password_title" = "WACHTWOORD WIJZIGEN";
+"settings_verify_email_title" = "E-MAIL BEVESTIGEN";
+"settings_change_email_title" = "E-MAIL WIJZIGEN";
+"settings_field_new_email" = "Nieuw e-mailadres";
 "settings_field_current_password" = "Huidig wachtwoord";
 "settings_field_new_password" = "Nieuw wachtwoord";
 "settings_field_confirm_password" = "Bevestigen";

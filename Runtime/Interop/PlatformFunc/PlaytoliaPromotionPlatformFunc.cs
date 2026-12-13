@@ -146,8 +146,7 @@ namespace PlaytoliaSDK.Runtime
                 case RuntimePlatform.WindowsPlayer:
                     return Promotion_CanRequestReview();
                 case RuntimePlatform.Android:
-                    string result = PlaytoliaAndroidInterop.ComponentCall(InteropComponent.Promotion, "canRequestReview", true);
-                    return result != null && result.Equals("true", StringComparison.OrdinalIgnoreCase);
+                    return PlaytoliaAndroidInterop.ComponentCallBool(InteropComponent.Promotion, "canRequestReview");
                 default:
                     PlaytoliaInterop.UnsupportedPlatform();
                     return false;
