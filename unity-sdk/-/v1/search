@@ -3,13 +3,13 @@
     {
       "package": {
         "name": "com.playtolia.sdk",
-        "version": "1.7.1",
+        "version": "1.7.2",
         "description": "Playtolia client SDK for Unity games: authentication, billing, social, push, ticketing and more. Android, iOS and Windows (x64 players).",
-        "date": "2026-12-15T10:47:46.000Z",
+        "date": "2026-12-16T18:15:51.000Z",
         "links": {}
       }
     }
   ],
   "total": 1,
-  "time": "2026-12-15T10:47:46.000Z"
+  "time": "2026-12-16T18:15:51.000Z"
 }
